@@ -36,7 +36,7 @@ public class Question2 {
         System.out.print("Is there a withdrawal? (Y/N): ");
         char WD_status = sc.next().charAt(0);
         if (WD_status == 'Y') {
-            System.out.print("Enter withdrawal month (1-36): ");
+            System.out.print("Enter withdrawal month (1-48): ");
             M = sc.nextInt();
             System.out.print("Enter withdrawal amount (RM): ");
             W = sc.nextDouble();
@@ -45,7 +45,7 @@ public class Question2 {
         int year = 0;
         double balance = 0, interest = 0, totalInterest = 0, totalDeposit = 0, penalty = 0, R_month = 0, currentRate = 0;
         boolean goal = true;
-        for (int i = 1; i <= 36; i++) {
+        for (int i = 1; i <= 48; i++) {
             totalDeposit += D;
             year = ((i - 1) / 12 + 1);
             switch (year) {
@@ -59,6 +59,10 @@ public class Question2 {
                     break;
                 case 3:
                     currentRate = R + 1;
+                    R_month = currentRate / (100 * 12);
+                    break;
+                case 4:
+                    currentRate = R + 1.5;
                     R_month = currentRate / (100 * 12);
                     break;
             }
@@ -107,6 +111,10 @@ public class Question2 {
             }
             if (i == 36) {
                 System.out.printf("End of Year 3 Balance: RM %.2f (rate %.1f", balance, currentRate);
+                System.out.println("%)");
+            }
+            if (i == 48) {
+                System.out.printf("End of Year 4 Balance: RM %.2f (rate %.1f", balance, currentRate);
                 System.out.println("%)");
             }
         }
