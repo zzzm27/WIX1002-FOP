@@ -24,12 +24,14 @@ public class Question4 {
 
         double[][] mark = new double[numStudent][3];                 //input data
         String[] name = new String[numStudent];
+        char[] gender = new char[numStudent];
         for (int i = 0; i < numStudent; i++) {
             boolean invalid = false;
             do {
-            System.out.print("Student " + (i + 1) + " name, quiz, test, exam: ");
-            name[i] = sc.next();                                 //read name
-            for (int j = 0; j < 3; j++) {
+                System.out.print("Student " + (i + 1) + " name, gender, quiz, test, exam: ");
+                name[i] = sc.next();                                 //read name
+                gender[i] = sc.next().charAt(0);
+                for (int j = 0; j < 3; j++) {
                     double score = sc.nextDouble();
                     if (score >= 0 && score <= 100) {
                         mark[i][j] = score;
@@ -41,7 +43,7 @@ public class Question4 {
                         break;
                     }
                 }
-            }while (invalid);
+            } while (invalid);
         }
 
         double[] total = new double[numStudent];                      //generate total[student index]
@@ -50,26 +52,27 @@ public class Question4 {
         }
 
         System.out.println("--- Gradebook ---");
-        String title[] = {"Name", "Quiz", "Test", "Exam", "Total", "Grade"};
-        for (int i = 0; i < 6; i++) {
+        String title[] = {"Name", "Quiz", "Test", "Exam", "Total", "Grade", "Gender"};
+        for (int i = 0; i < 7; i++) {
             System.out.printf("%-8s", title[i]);
         }
         System.out.println();
         for (int i = 0; i < numStudent; i++) {
-            displayTable(name, mark, total, i);
+            displayTable(name, mark, total, i, gender);
         }
 
         System.out.println("--- Class Average ---");
 
         for (int i = 1; i < 4; i++) {
-            System.out.printf("%-5s: %5.2f (highest: %-7s, %-3.1f)", title[i], columnAverage(mark, i - 1, numStudent), name[highestIndex(mark, numStudent, i - 1)], mark[highestIndex(mark, numStudent, i - 1)][i - 1]);
+            int highest_index = highestIndex(mark, numStudent, i - 1);
+            System.out.printf("%-5s: %5.2f (highest: %-7s, %-3.1f)", title[i], columnAverage(mark, i - 1, numStudent), name[highest_index], mark[highest_index][i - 1]);
             System.out.println();
         }
 
         System.out.println("--- Ranking ---");
         sortDescending(name, total, numStudent);
         System.out.print("Below 40 in at least one component: ");
-        if (below40(mark, numStudent)){
+        if (below40(mark, numStudent)) {
             for (int i = 0; i < numStudent; i++) {
                 for (int j = 0; j < 3; j++) {
                     if (mark[i][j] < 40) {
@@ -80,6 +83,15 @@ public class Question4 {
             }
         } else {
             System.out.print("None");
+        }
+        
+        System.out.println();
+        System.out.println("--- Total Grade ---");
+        char[] grade = {'A', 'B', 'C', 'D', 'F'};
+        for (int i = 0; i < 5; i++) {
+            int count = 0;
+            count = getTotalGrade(numStudent, total, grade[i]);
+            System.out.println("Total student got " + grade[i] + " = " + count);
         }
     }
 
@@ -93,7 +105,7 @@ public class Question4 {
             grade = 'A';
         } else if (total >= 70) {
             grade = 'B';
-        } else if (total >= 60) {
+        } else if (total >= 60){
             grade = 'C';
         } else if (total >= 50) {
             grade = 'D';
@@ -145,8 +157,8 @@ public class Question4 {
         }
     }
 
-    public static void displayTable(String[] names, double[][] marks, double[] totals, int count) {
-        System.out.printf("%-8s%-8.2f%-8.2f%-8.2f%-8.2f%-8c", names[count], marks[count][0], marks[count][1], marks[count][2], totals[count], getGrade(totals[count]));
+    public static void displayTable(String[] names, double[][] marks, double[] totals, int count, char[] gender) {
+        System.out.printf("%-8s%-8.2f%-8.2f%-8.2f%-8.2f%-8c%-6c", names[count], marks[count][0], marks[count][1], marks[count][2], totals[count], getGrade(totals[count]), gender[count]);
         System.out.println();
     }
 
@@ -159,5 +171,44 @@ public class Question4 {
             }
         }
         return false;
+    }
+
+    public static int getTotalGrade(int numStudent, double[] total, char i) {
+        int count = 0;
+        for (int j = 0; j < numStudent; j++) {
+            switch (i) {
+                case 'A':
+                    if (total[j] >= 80 && total[j] < 101) {
+                        count++;
+                        continue;
+                    }
+                    continue;
+                case 'B':
+                    if (total[j] >= 70 && total[j] < 80) {
+                        count++;
+                        continue;
+                    }
+                    continue;
+                case 'C':
+                    if (total[j] >= 60 && total[j] < 70) {
+                        count++;
+                        continue;
+                    }
+                    continue;
+                case 'D':
+                    if (total[j] >= 50 && total[j] < 60) {
+                        count++;
+                        continue;
+                    }
+                    continue;
+                case 'F':
+                    if (total[j] < 50 && total[j] >= 0) {
+                        count++;
+                        continue;
+                    }
+                    continue;
+            }
+        }
+        return count;
     }
 }
